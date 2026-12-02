@@ -59,8 +59,8 @@ python3 aes-feeds/cnki_downloader.py --mode web --journal CODE
 
 执行过程：
 - 弹出 Edge 浏览器（非后台隐形）导航至期刊页
-- 抓取**当期目录**（`[当期目录] [期数] 标题`）
-- 抓取**网络首发**（`[网络首发] 标题`），若该刊暂无则自动跳过
+- 抓取**当期目录**（`[期数] 标题`）
+- 抓取**网络首发**（`[网络首发] 标题`）；有首发标签但目录为空、未切换或无有效首发日期时标「待复查」，不影响已验证的正刊。详见 [CNKI 运行说明](cnki_runtime.md#网络首发误标与修复2026-12-03)。
 - 抓取完成后自动 push 到 GitHub `aes-feeds` 仓库
 - 遇到滑块验证码：等待人工滑动，上限 10 分钟
 
@@ -84,7 +84,7 @@ python3 aes-feeds/cnki_downloader.py --mode web --journal CODE
 
 | 字段 | 格式 |
 |------|------|
-| `title` | `[当期目录] [2026年XX期] 论文标题` 或 `[网络首发] 论文标题` |
+| `title` | `[2026年XX期] 论文标题` 或 `[网络首发] 论文标题`；历史正刊条目可能保留 `[当期目录]` 前缀 |
 | `description` | `<b>期数：</b>…<br><b>出版日期/页码：</b>…<br><b>作者：</b>…` |
 
 纯 RSS 产出的条目（无前缀、description 为摘要段落）视为**不合规**。
@@ -96,7 +96,7 @@ python3 aes-feeds/cnki_downloader.py --mode web --journal CODE
 > ⚠️ **必须使用 `_cleaned` 后缀 URL**，不得使用 `cnki_xxx.xml`。
 
 ```
-https://raw.githubusercontent.com/zorba123456/aes-feeds/main/cnki_{code小写}_cleaned.xml
+https://raw.githubusercontent.com/zorba123456/aes-feeds/main/cnki_{CODE大写}_cleaned.xml
 ```
 
 原因：Inoreader 按 URL 全局缓存 feed 元数据。订阅过 `cnki_xxx.xml`（即使已删除）再重订，仍读旧缓存，名称和图标不更新。`_cleaned` URL 对 Inoreader 是全新地址，保证拉取最新格式。
@@ -111,7 +111,7 @@ https://raw.githubusercontent.com/zorba123456/aes-feeds/main/cnki_{code小写}_c
 - [ ] `feed_reader.html` CNKI 区块已注册
 - [ ] 已执行 `--reset-journal CODE` 清理去重记录
 - [ ] 已执行 `--mode web`（**不是** `--mode rss`）
-- [ ] XML 条目 title 均含 `[当期目录]` 或 `[网络首发]` 前缀
+- [ ] XML 条目 title 均含正式期数或 `[网络首发]` 前缀
 - [ ] description 含结构化三行元信息（期数、页码、作者）
 - [ ] channel `title` 为 `{期刊名} - CNKI Feeds`
 - [ ] channel `link` 为 `https://github.com/zorba123456/aes-feeds`
